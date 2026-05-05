@@ -3,268 +3,72 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Тренажер: Установка приложений</title>
+  <title>Тренажер: Выход на слот</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .container {
-      background: white;
-      border-radius: 20px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-      max-width: 800px;
-      width: 100%;
-      padding: 30px;
-    }
-    h1 { color: #5a4fcf; text-align: center; margin-bottom: 20px; font-size: 1.8rem; }
-    .question {
-      background: #f8f9ff; border-left: 4px solid #667eea; padding: 15px 20px;
-      margin: 20px 0; border-radius: 0 10px 10px 0; font-size: 1.1rem; line-height: 1.5;
-    }
-    textarea {
-      width: 100%; min-height: 150px; padding: 15px; border: 2px solid #e0e0ff;
-      border-radius: 12px; font-size: 1rem; resize: vertical; transition: border-color 0.3s; margin: 15px 0;
-    }
-    textarea:focus { outline: none; border-color: #667eea; }
-    .btn {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;
-      border: none; padding: 14px 28px; font-size: 1rem; border-radius: 12px;
-      cursor: pointer; width: 100%; font-weight: 600; transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4); }
-    .btn:disabled { background: #ccc; cursor: not-allowed; transform: none; }
-    .btn-export { background: linear-gradient(135deg, #28a745 0%, #218838 100%); margin-top: 15px; }
-    .btn-export:hover { box-shadow: 0 10px 30px rgba(40, 167, 69, 0.4); }
+    body { font-family: "Segoe UI", Tahoma, sans-serif; background: linear-gradient(135deg, #6a1b9a, #4a148c); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; position: relative; overflow-x: hidden; }
+    .scooter-bg { position: fixed; bottom: 20px; right: 20px; width: 200px; opacity: 0.8; z-index: 0; pointer-events: none; }
+    .container { background: white; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); max-width: 800px; width: 100%; padding: 30px; position: relative; z-index: 1; }
+    h1 { color: #6a1b9a; text-align: center; margin-bottom: 20px; }
+    .question { background: #f3e5f5; border-left: 4px solid #7b1fa2; padding: 15px 20px; margin: 20px 0; border-radius: 0 10px 10px 0; }
+    textarea { width: 100%; min-height: 120px; padding: 15px; border: 2px solid #e1bee7; border-radius: 12px; font-size: 1rem; margin: 15px 0; }
+    textarea:focus { outline: none; border-color: #7b1fa2; }
+    .btn { background: linear-gradient(135deg, #7b1fa2, #4a148c); color: white; border: none; padding: 14px 28px; font-size: 1rem; border-radius: 12px; cursor: pointer; width: 100%; font-weight: 600; margin-top: 10px; }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(123,31,162,0.4); }
+    .btn:disabled { background: #ccc; cursor: not-allowed; }
+    .btn-export { background: linear-gradient(135deg, #28a745, #218838); }
     .result { margin-top: 20px; padding: 20px; border-radius: 12px; display: none; }
     .result.correct { background: #d4edda; border: 2px solid #28a745; color: #155724; }
     .result.incorrect { background: #f8d7da; border: 2px solid #dc3545; color: #721c24; }
-    .result h3 { margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
-    .reference { margin-top: 15px; padding: 15px; background: #e7f3ff; border-radius: 10px; font-size: 0.95rem; line-height: 1.6; }
-    .reference strong { color: #0066cc; }
-    .stats { margin-top: 25px; padding: 20px; background: #f0f4ff; border-radius: 12px; text-align: center; }
+    .reference { margin-top: 15px; padding: 15px; background: #f3e5f5; border-radius: 10px; display: none; }
+    .stats { margin-top: 25px; padding: 20px; background: #f3e5f5; border-radius: 12px; text-align: center; }
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 15px; }
-    .stat-item { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 3px 10px rgba(0,0,0,0.08); }
-    .stat-value { font-size: 1.8rem; font-weight: bold; color: #667eea; }
-    .stat-label { font-size: 0.9rem; color: #666; margin-top: 5px; }
-    .key-concepts { margin-top: 10px; padding: 12px; background: #f8f9fa; border-radius: 8px; font-size: 0.9rem; }
-    .key-concepts strong { color: #5a4fcf; }
-    @media (max-width: 600px) { .stats-grid { grid-template-columns: 1fr; } .container { padding: 20px; } }
+    .stat-item { background: white; padding: 15px; border-radius: 10px; }
+    .stat-value { font-size: 1.8rem; font-weight: bold; color: #7b1fa2; }
+    .stat-label { font-size: 0.9rem; color: #666; }
+    .progress-bar { background: #e1bee7; border-radius: 10px; height: 20px; margin: 10px 0; overflow: hidden; }
+    .progress-fill { background: linear-gradient(135deg, #7b1fa2, #4a148c); height: 100%; transition: width 0.3s; }
   </style>
 </head>
 <body>
+  <img src="https://cdn-icons-png.flaticon.com/512/2972/2972939.png" alt="Самокат" class="scooter-bg">
   <div class="container">
-    <h1>🔧 Тренажер: Решение проблем с установкой приложений</h1>
-
-    <div class="question">
-      <strong>Вопрос:</strong><br>
-      У сотрудника не удалось установить приложение через магазин приложений. Что ему необходимо посоветовать?
-    </div>
-
+    <h1>🛴 Тренажер: Выход на слот</h1>
+    <div style="display:flex;justify-content:space-between;"><span id="qCounter">Вопрос 1 из 7</span><span id="scoreDisplay">Правильных: 0</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="question"><strong>Вопрос:</strong><br><span id="questionText"></span></div>
     <textarea id="userAnswer" placeholder="Введите ваш ответ..."></textarea>
-
-    <div class="key-concepts">
-      <strong>Ключевые понятия для проверки:</strong><br>
-      • удаление приложения • магазин (Google Play / RuStore) • установка/скачивание • актуальная версия
-    </div>
-
-    <button class="btn" id="checkBtn" onclick="checkAnswer()">✅ Проверить ответ</button>
-
+    <button class="btn" id="checkBtn" onclick="checkAnswer()">Проверить ответ</button>
+    <button class="btn" id="nextBtn" onclick="nextQuestion()" style="display:none">Следующий вопрос</button>
     <div id="result" class="result"></div>
-
-    <div class="reference" id="referenceBlock" style="display:none;">
-      <strong>📋 Эталонный ответ:</strong><br>
-      1. Полностью удалить приложение<br>
-      2. Перейти в магазин приложений <strong>Google Play</strong> или <strong>RuStore</strong><br>
-      3. Установить приложение заново<br>
-      4. После установки у сотрудника будет актуальная версия
-    </div>
-
-    <div class="stats">
-      <h3>📊 Ваша статистика</h3>
-      <div class="stats-grid">
-        <div class="stat-item">
-          <div class="stat-value" id="totalAttempts">0</div>
-          <div class="stat-label">Попыток</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-value" id="correctAnswers">0</div>
-          <div class="stat-label">Верных</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-value" id="accuracy">0%</div>
-          <div class="stat-label">Точность</div>
-        </div>
-      </div>
-      <button class="btn" style="margin-top:15px;background:#6c757d" onclick="resetStats()">🔄 Сбросить статистику</button>
-    </div>
-
-    <button class="btn btn-export" id="exportBtn" onclick="exportToCSV()" disabled>
-      📥 Выгрузить результат в таблицу
-    </button>
+    <div class="reference" id="refBlock"><strong>Правильный ответ:</strong><br><span id="refText"></span></div>
+    <div class="stats"><h3>Статистика</h3><div class="stats-grid">
+      <div class="stat-item"><div class="stat-value" id="totalAttempts">0</div><div class="stat-label">Попыток</div></div>
+      <div class="stat-item"><div class="stat-value" id="correctAnswers">0</div><div class="stat-label">Верных</div></div>
+      <div class="stat-item"><div class="stat-value" id="accuracy">0%</div><div class="stat-label">Точность</div></div>
+    </div></div>
+    <button class="btn btn-export" id="exportBtn" onclick="exportCSV()" disabled>Выгрузить в таблицу</button>
   </div>
-
-  <script>
-    const CONFIG = {
-      question: 'У сотрудника не удалось установить приложение через магазин приложений. Что ему необходимо посоветовать?',
-      requiredConcepts: [
-        { keywords: ['удалить', 'удаление', 'снести', 'стереть', 'деинсталлировать'], desc: 'удаление приложения' },
-        { keywords: ['google play', 'gplay', 'русторе', 'rustore', 'ru store', 'магазин приложений', 'маркет'], desc: 'источник установки (магазин)' },
-        { keywords: ['установить', 'скачать', 'загрузить', 'инсталлировать', 'поставить'], desc: 'установка приложения' },
-        { keywords: ['актуальная версия', 'обновленная версия', 'последняя версия', 'свежая версия', 'обновить'], desc: 'результат - актуальная версия' }
-      ],
-      minConceptsRequired: 3
-    };
-
-    let attemptsLog = [];
-    let lastResult = null;
-
-    function loadStats() {
-      const stats = localStorage.getItem('trainerStats');
-      return stats ? JSON.parse(stats) : { total: 0, correct: 0 };
-    }
-
-    function saveStats(stats) {
-      localStorage.setItem('trainerStats', JSON.stringify(stats));
-      updateStatsDisplay();
-    }
-
-    function updateStatsDisplay() {
-      const stats = loadStats();
-      document.getElementById('totalAttempts').textContent = stats.total;
-      document.getElementById('correctAnswers').textContent = stats.correct;
-      const accuracy = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
-      document.getElementById('accuracy').textContent = accuracy + '%';
-    }
-
-    function resetStats() {
-      if(confirm('Сбросить всю статистику и историю попыток?')) {
-        localStorage.removeItem('trainerStats');
-        attemptsLog = [];
-        updateStatsDisplay();
-        document.getElementById('exportBtn').disabled = true;
-        document.getElementById('result').style.display = 'none';
-        document.getElementById('referenceBlock').style.display = 'none';
-        document.getElementById('userAnswer').value = '';
-      }
-    }
-
-    function normalizeText(text) {
-      return text.toLowerCase()
-        .replace(/[.,!?;:()\[\]{}"']/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-    }
-
-    function checkSemanticMatch(userAnswer) {
-      const normalized = normalizeText(userAnswer);
-      const matchedConcepts = [];
-
-      CONFIG.requiredConcepts.forEach(concept => {
-        const matched = concept.keywords.some(keyword =>
-          normalized.includes(keyword.toLowerCase())
-        );
-        if (matched) matchedConcepts.push(concept.desc);
-      });
-
-      const isCorrect = matchedConcepts.length >= CONFIG.minConceptsRequired;
-      return {
-        isCorrect,
-        matched: matchedConcepts,
-        missing: CONFIG.requiredConcepts
-          .filter(c => !matchedConcepts.includes(c.desc))
-          .map(c => c.desc),
-        score: Math.round((matchedConcepts.length / CONFIG.requiredConcepts.length) * 100)
-      };
-    }
-
-    function checkAnswer() {
-      const userAnswer = document.getElementById('userAnswer').value.trim();
-      const resultDiv = document.getElementById('result');
-      const referenceBlock = document.getElementById('referenceBlock');
-      const exportBtn = document.getElementById('exportBtn');
-
-      if (!userAnswer) {
-        alert('Пожалуйста, введите ответ перед проверкой');
-        return;
-      }
-
-      const checkResult = checkSemanticMatch(userAnswer);
-      lastResult = { userAnswer, checkResult, timestamp: new Date() };
-
-      attemptsLog.push({
-        date: lastResult.timestamp.toLocaleString('ru-RU'),
-        answer: userAnswer,
-        result: checkResult.isCorrect ? 'Верно' : 'Неверно',
-        score: checkResult.score,
-        matched: checkResult.matched.join('; '),
-        missing: checkResult.missing.join('; ')
-      });
-
-      const stats = loadStats();
-      stats.total++;
-      if (checkResult.isCorrect) stats.correct++;
-      saveStats(stats);
-
-      exportBtn.disabled = false;
-      resultDiv.style.display = 'block';
-      referenceBlock.style.display = 'block';
-
-      if (checkResult.isCorrect) {
-        resultDiv.className = 'result correct';
-        resultDiv.innerHTML = `
-          <h3>✅ Верно!</h3>
-          <p>Вы указали <strong>${checkResult.matched.join(', ')}</strong>.</p>
-          <p>Ваш ответ понятен по смыслу и содержит необходимые действия.</p>
-          <p><strong>Баллы: ${checkResult.score}/100</strong></p>
-        `;
-      } else {
-        resultDiv.className = 'result incorrect';
-        resultDiv.innerHTML = `
-          <h3>❌ Нужно доработать</h3>
-          <p>✅ Указано: <em>${checkResult.matched.length ? checkResult.matched.join(', ') : 'ничего из ключевых пунктов'}</em></p>
-          <p>❌ Не хватает: <em>${checkResult.missing.join(', ')}</em></p>
-          <p>Добавьте недостающие пункты и попробуйте снова.</p>
-          <p><strong>Баллы: ${checkResult.score}/100</strong> (нужно ≥${CONFIG.minConceptsRequired * 25})</p>
-        `;
-      }
-      resultDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    function exportToCSV() {
-      if (attemptsLog.length === 0) return;
-
-      const headers = ['Дата и время', 'Ответ участника', 'Результат', 'Баллы', 'Совпавшие концепции', 'Отсутствующие концепции'];
-      const csvContent = [
-        headers.join(';'),
-        ...attemptsLog.map(row =>
-          [row.date, `"${row.answer.replace(/"/g, '""')}"`, row.result, row.score, `"${row.matched}"`, `"${row.missing}"`].join(';')
-        )
-      ].join('\n');
-
-      const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `результаты_тренажера_${new Date().toISOString().slice(0,10)}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      updateStatsDisplay();
-      document.getElementById('userAnswer').addEventListener('keydown', (e) => {
-        if (e.ctrlKey && e.key === 'Enter') checkAnswer();
-      });
-    });
-  </script>
+<script>
+const Q=[{q:'Обратился сотрудник. При попытке начать слот не активна кнопка "Все верно" на экране "проверьте данные"?',a:'Проверить карточку сотрудника в EMS. Скорее всего там не проставлена какая-либо должность',k:[['ems','карточка'],['должность','не проставлена'],['проверить']],m:2},
+{q:'Я пытаюсь выйти на слот, но моей тех зоны нет в списке',a:'Доступные тех.зоны напрямую зависят от выбранного города. Необходимо проверить созданы ли тех.зоны в городе работы.',k:[['город'],['тех зона','тех.зона','техзоны'],['проверить','созданы'],['список','нет в списке']],m:2},
+{q:'Я самозанятый сотрудник. Почему ошибка "нельзя выйти на слот без транспорта"?',a:'Ошибка когда нет транспорта указанного в карточке и доступного для должности.',k:[['транспорт'],['карточка'],['должность'],['нет','отсутствует']],m:2},
+{q:'Сотрудник сообщает что на экране указан неверный ИНН. Что делать?',a:'Не нажимать Выйти на слот. Обратиться к руководителю для актуализации ИНН через поддержку.',k:[['руководитель'],['инн'],['поддержка'],['не нажимать']],m:2},
+{q:'Вместо тарифа за задачи у самозанятого отображается 0 или раздел отсутствует',a:'В карточке неверная форма занятости или тариф не добавлен в тарификатор.',k:[['карточка'],['форма занятости'],['тариф','тарификатор'],['должность']],m:2},
+{q:'Я перепутал транспорт и должность при начале слота. Как изменить?',a:'Параметры фиксируются. Нужно завершить слот и открыть новый с корректными данными.',k:[['завершить','закончить'],['слот'],['открыть','новый'],['параметры'],['фикс']],m:2},
+{q:'Я начал слот, но таймер пропал с экрана?',a:'Нет интернета. Перезапустить приложение. Если проблема сохраняется - передать баг в поддержку.',k:[['интернет','сеть'],['перезапустить'],['приложение'],['поддержка','баг'],['проблема']],m:2}];
+let i=0,log=[],cnt=0,done=false;
+function loadStats(){const s=localStorage.getItem('slotStats');return s?JSON.parse(s):{t:0,c:0};}
+function saveStats(s){localStorage.setItem('slotStats',JSON.stringify(s));updStats();}
+function updStats(){const s=loadStats();document.getElementById('totalAttempts').textContent=s.t;document.getElementById('correctAnswers').textContent=s.c;document.getElementById('accuracy').textContent=s.t>0?Math.round(s.c/s.t*100)+'%':'0%';}
+function norm(t){return t.toLowerCase().replace(/[.,!?;:()[\]{}"'«»]/g,' ').replace(/\s+/g,' ').trim();}
+function check(a,q){const n=norm(a);let c=0;q.k.forEach(g=>{if(g.some(k=>n.includes(k)))c++;});return{ok:c>=q.m,score:Math.round(c/q.k.length*100),mc:c,tg:q.k.length};}
+function loadQ(){const q=Q[i];document.getElementById('questionText').textContent=q.q;document.getElementById('qCounter').textContent='Вопрос '+(i+1)+' из '+Q.length;document.getElementById('userAnswer').value='';document.getElementById('result').style.display='none';document.getElementById('refBlock').style.display='none';document.getElementById('checkBtn').style.display='block';document.getElementById('nextBtn').style.display='none';document.getElementById('userAnswer').disabled=false;done=false;document.getElementById('progressFill').style.width=(i/Q.length*100)+'%';}
+function checkAnswer(){const a=document.getElementById('userAnswer').value.trim();if(!a){alert('Введите ответ');return;}const q=Q[i],r=check(a,q);log.push({n:i+1,q:q.q,a:a,ca:q.a,ok:r.ok,s:r.s,t:new Date().toLocaleString('ru-RU')});const s=loadStats();s.t++;if(r.ok){s.c++;if(!done){cnt++;document.getElementById('scoreDisplay').textContent='Правильных: '+cnt;}}saveStats(s);document.getElementById('exportBtn').disabled=false;document.getElementById('result').style.display='block';document.getElementById('refBlock').style.display='block';document.getElementById('refText').textContent=q.a;document.getElementById('result').className=r.ok?'result correct':'result incorrect';document.getElementById('result').innerHTML='<h3>'+(r.ok?'✅ Верно!':'❌ Нужно доработать')+'</h3><p>Баллы: '+r.score+'/100. Указано '+r.mc+' из '+r.tg+' аспектов.</p>';document.getElementById('checkBtn').style.display='none';document.getElementById('nextBtn').style.display='block';document.getElementById('userAnswer').disabled=true;done=true;}
+function nextQuestion(){i++;if(i>=Q.length)end();else loadQ();}
+function end(){document.getElementById('progressFill').style.width='100%';document.querySelector('.container').innerHTML='<h1>Завершено!</h1><div class="stats"><h3>Результат</h3><div class="stats-grid"><div class="stat-item"><div class="stat-value">'+Q.length+'</div><div class="stat-label">Вопросов</div></div><div class="stat-item"><div class="stat-value">'+cnt+'</div><div class="stat-label">Верно</div></div><div class="stat-item"><div class="stat-value">'+Math.round(cnt/Q.length*100)+'%</div><div class="stat-label">Успех</div></div></div></div><button class="btn btn-export" onclick="exportCSV()">Выгрузить</button><p style="text-align:center;margin-top:20px;">Статистика сохранена навсегда.</p>';}
+function exportCSV(){if(!log.length)return;let c='№;Вопрос;Ответ;Правильно;Результат;Баллы;Дата\n';log.forEach(r=>{c+=[r.n,'"'+r.q.replace(/"/g,'""')+'"','"'+r.a.replace(/"/g,'""')+'"','"'+r.ca.replace(/"/g,'""')+'"',r.ok?'Верно':'Неверно',r.s,r.t].join(';')+'\n';});const b=new Blob(['\ufeff'+c],{type:'text/csv;charset=utf-8;'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='результаты_'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(l);l.click();document.body.removeChild(l);}
+document.addEventListener('DOMContentLoaded',function(){updStats();loadQ();document.getElementById('userAnswer').addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter')checkAnswer();});});
+</script>
 </body>
 </html>
